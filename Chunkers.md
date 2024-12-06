@@ -1,7 +1,12 @@
 How to split a long text into meaningful chunks is one of the most discussed topic in LLM-based application.
 
 This project implemented 2 semantic chunking strategies together with evaluation metrics like cohesion, coverage, utilization and wastage.
-The aim is to have an autonomous Chunker that does not rely on **statistical threshold** which has limited reference value when *N* is low and has the potential to escape the **local optima**.
+
+The aims are:
+* Have an autonomous Chunker
+* Does not rely on **statistical threshold** which has limited reference value when *N* is low
+* Has the potential to escape the **local optima**
+* Well balanced chunking strategy that also factor in *coverage*, *utilization*, and *wastage*.
 
 ## SemanticChunker
 It splits long text into semantically coherent chunks using a **stochastic approach**.
