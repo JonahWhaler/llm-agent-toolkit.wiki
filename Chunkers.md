@@ -3,12 +3,12 @@ How to split a long text into meaningful chunks is one of the most discussed top
 This project implemented 2 semantic chunking strategies together with evaluation metrics like cohesion, coverage, utilization and wastage.
 The aim is to have an autonomous Chunker that does not rely on **statistical threshold** which has limited reference value when *N* is low and has the potential to escape the **local optima**.
 
-# SemanticChunker
+## SemanticChunker
 It splits long text into semantically coherent chunks using a **stochastic approach**.
 The algorithm initializes with a random grouping of lines and iteratively modifies this grouping.
 If a modification improves the coherence score while maintaining minimum coverage, the change is accepted; otherwise, the grouping reverts to the best known state.
 
-## **Key Features:**
+### **Key Features:**
 * **Stochastic Approach:**
     * Utilizes randomness in initial grouping and optimization steps to explore diverse groupings.
 * **Caching Mechanism:**
@@ -17,7 +17,7 @@ If a modification improves the coherence score while maintaining minimum coverag
     * Embeddings are computed internally for each line, which can be computationally expensive.
     * Embeddings are **not exposed** outside the `split` method and are solely used for the purpose of chunking the input text.
 
-## **Parameters:**
+### **Parameters:**
 - `encoder (Encoder)`: An encoder instance used to generate embeddings for text lines.
 - `config (dict)`: Configuration dictionary containing the following keys:
     - `K (int)`: Number of groups to split the text into. Must be a positive integer.
@@ -25,7 +25,7 @@ If a modification improves the coherence score while maintaining minimum coverag
     - `update_rate (float, optional)`: Rate at which the grouping is updated during optimization. Must be between 0 and 1. Defaults to `0.5`.
     - `min_coverage (float, optional)`: Minimum coverage required for a grouping to be considered valid. Must be between 0 and 1. Defaults to `0.8`.
 
-## **Evaluation Metrics:**
+### **Evaluation Metrics:**
 
 - **Pairwise Similarity:**
     - Computes the cosine similarity between every pair of distinct lines within a group.
@@ -36,7 +36,7 @@ If a modification improves the coherence score while maintaining minimum coverag
     - Averages the `Pairwise Similarity` scores across all groups.
     - Higher average values indicate that the overall grouping is more semantically coherent.
 
-## **Algorithm Overview:**
+### **Algorithm Overview:**
 
 1. **Split Text into Lines:**
     - Divide the input `long_text` into N lines based on punctuation and whitespace.
@@ -58,23 +58,23 @@ If a modification improves the coherence score while maintaining minimum coverag
 4. **Construct Final Chunks:**
     - Based on the best grouping found, reconstruct K coherent text chunks.
 
-## **Cost Consideration:**
+### **Cost Consideration:**
 * Generating embeddings for each line may incur significant costs, especially when using paid encoder services or APIs.
 * **Be mindful of your budget** when processing large texts or a high number of lines to avoid unexpected expenses.
 
-## **Embedding Usage:**
+### **Embedding Usage:**
 * Embeddings are **strictly used internally** within the `split` method for chunking purposes.
 * Embeddings are **not exposed** or intended for external use outside of the `SemanticChunker`'s internal processes.
 
-## **Countering the Effect of Stochastic Nature:**
+### **Countering the Effect of Stochastic Nature:**
 - `min_coverage` ensures that a sufficient number of lines are included in the final grouping under this stochastic algorithm.
 - The `drop_duplicates` method is designed to remove duplicated groups, enhancing the diversity of groupings.
 
-## **Notes:**
+### **Notes:**
 * This implementation does not use `statistical threshold` to determine when to `break` apart sentences.
 * Does not have early termination mechanism, rely solely on `MAX_ITERATION`.
 
-# SimulatedAnnealingSemanticChunker
+## SimulatedAnnealingSemanticChunker
 **SimulatedAnnealingSemanticChunker** enhances the [SemanticChunker](#SemanticChunker) by integrating the *Simulated Annealing
  optimization technique* to improve the quality of text chunking.
 
@@ -82,7 +82,7 @@ The simulated annealing approach allows the algorithm to escape **local optima**
 worse solutions based on the current temperature, thereby exploring a broader range of possible groupings
 to achieve superior semantic coherence.
 
-## **Enhancements Over `SemanticChunker`:**
+### **Enhancements Over `SemanticChunker`:**
 * **Simulated Annealing Parameters:**
     * `temperature`: Controls the probability of accepting worse solutions during optimization.
     * `cooling_rate`: Determines the rate at which the temperature decreases.
@@ -92,12 +92,12 @@ to achieve superior semantic coherence.
     * Combines multiple metrics—coverage, utilization rate, cohesion, and wastage—using customizable constants to compute the overall score.
     * Incorporates group centroid similarity, increasing computational and financial costs.
 
-## **Cost Consideration:**
+### **Cost Consideration:**
 * Generating embeddings for each line and each group centroid may incur significant costs, especially when using paid encoder services or APIs.
 * **Be mindful of your budget** when processing large texts or a high number of lines to avoid unexpected expenses.
 * The additional computation for group centroid embeddings increases both computational and financial costs compared to the base `SemanticChunker`.
 
-## **Parameters:**
+### **Parameters:**
 - `encoder (Encoder)`: An encoder instance used to generate embeddings for text lines.
     - **Note:** The encoder is used internally to compute embeddings, which are not exposed outside the `split` method.
 - `config (dict)`: Configuration dictionary containing the following keys:
@@ -110,7 +110,7 @@ to achieve superior semantic coherence.
     - `constants (tuple of float, optional)`: Weights for the evaluation metrics in the overall score calculation.
         Must contain up to four float values (coverage, utilization, cohesion, wastage). Defaults to `(1.0, 1.0, 1.0, 1.0)`.
 
-## **Evaluation Metrics:**
+### **Evaluation Metrics:**
 
 - **Coverage:**
     - Measures the proportion of lines included in the final grouping relative to the total number of lines.
